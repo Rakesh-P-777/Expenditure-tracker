@@ -1,0 +1,1216 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Diet Expenditure Tracker</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet"/>
+<style>
+  :root {
+    --bg: #F5F2EB;
+    --surface: #FDFAF5;
+    --surface2: #EDE9DF;
+    --border: #D8D2C4;
+    --accent: #2D5A27;
+    --accent2: #4E9043;
+    --accent-light: #D4E8D1;
+    --text: #1A1A16;
+    --text2: #5A5748;
+    --text3: #8C8778;
+    --danger: #B33A1E;
+    --danger-light: #FAECE7;
+    --warn: #A0620A;
+    --warn-light: #FEF3E2;
+    --info: #1A5276;
+    --info-light: #E8F2FA;
+    --radius: 12px;
+    --radius-sm: 8px;
+    --shadow: 0 1px 3px rgba(0,0,0,0.08), 0 4px 16px rgba(0,0,0,0.04);
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: 'DM Sans', sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    font-size: 15px;
+    line-height: 1.6;
+  }
+
+  /* ── HEADER ── */
+  header {
+    background: var(--accent);
+    color: #fff;
+    padding: 20px 32px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    position: sticky;
+    top: 0;
+    z-index: 100;
+  }
+  header .logo {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+  header .logo-icon {
+    width: 38px; height: 38px;
+    background: rgba(255,255,255,0.15);
+    border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 20px;
+  }
+  header h1 {
+    font-family: 'DM Serif Display', serif;
+    font-size: 20px;
+    font-weight: 400;
+    letter-spacing: -0.3px;
+  }
+  header .subtitle { font-size: 12px; opacity: 0.7; margin-top: 1px; }
+  .header-actions { display: flex; gap: 8px; }
+  .btn-ghost {
+    background: rgba(255,255,255,0.12);
+    border: 1px solid rgba(255,255,255,0.25);
+    color: #fff;
+    padding: 7px 14px;
+    border-radius: var(--radius-sm);
+    font-size: 13px;
+    font-family: 'DM Sans', sans-serif;
+    cursor: pointer;
+    transition: background 0.15s;
+    display: flex; align-items: center; gap: 6px;
+  }
+  .btn-ghost:hover { background: rgba(255,255,255,0.22); }
+
+  /* ── LAYOUT ── */
+  main {
+    max-width: 1100px;
+    margin: 0 auto;
+    padding: 28px 24px 60px;
+  }
+
+  /* ── SUMMARY CARDS ── */
+  .summary-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+    gap: 14px;
+    margin-bottom: 28px;
+  }
+  .stat-card {
+    background: var(--surface);
+    border-radius: var(--radius);
+    padding: 18px 20px;
+    border: 1px solid var(--border);
+    box-shadow: var(--shadow);
+  }
+  .stat-card .label {
+    font-size: 12px;
+    color: var(--text3);
+    text-transform: uppercase;
+    letter-spacing: 0.6px;
+    margin-bottom: 6px;
+    display: flex; align-items: center; gap: 6px;
+  }
+  .stat-card .value {
+    font-size: 26px;
+    font-family: 'DM Serif Display', serif;
+    color: var(--text);
+    line-height: 1;
+  }
+  .stat-card .sub {
+    font-size: 12px;
+    color: var(--text3);
+    margin-top: 4px;
+  }
+  .stat-card.green .value { color: var(--accent2); }
+  .stat-card.warn .value  { color: var(--warn); }
+  .stat-card.danger .value{ color: var(--danger); }
+
+  /* ── GRID ── */
+  .content-grid {
+    display: grid;
+    grid-template-columns: 1fr 380px;
+    gap: 20px;
+    align-items: start;
+  }
+  @media (max-width: 860px) {
+    .content-grid { grid-template-columns: 1fr; }
+  }
+
+  /* ── CARD ── */
+  .card {
+    background: var(--surface);
+    border-radius: var(--radius);
+    border: 1px solid var(--border);
+    box-shadow: var(--shadow);
+    overflow: hidden;
+  }
+  .card-header {
+    padding: 16px 20px;
+    border-bottom: 1px solid var(--border);
+    display: flex; align-items: center; justify-content: space-between;
+  }
+  .card-header h2 {
+    font-size: 15px;
+    font-weight: 600;
+    display: flex; align-items: center; gap: 8px;
+  }
+  .card-body { padding: 20px; }
+
+  /* ── FORM ── */
+  .form-row { margin-bottom: 14px; }
+  label.field-label {
+    display: block;
+    font-size: 12px;
+    font-weight: 500;
+    color: var(--text2);
+    margin-bottom: 5px;
+    text-transform: uppercase;
+    letter-spacing: 0.4px;
+  }
+  input, select, textarea {
+    width: 100%;
+    padding: 9px 12px;
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    font-size: 14px;
+    font-family: 'DM Sans', sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    transition: border-color 0.15s, box-shadow 0.15s;
+    outline: none;
+  }
+  input:focus, select:focus {
+    border-color: var(--accent2);
+    box-shadow: 0 0 0 3px rgba(78,144,67,0.15);
+  }
+  .form-2col { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+  .btn-primary {
+    width: 100%;
+    padding: 11px;
+    background: var(--accent);
+    color: #fff;
+    border: none;
+    border-radius: var(--radius-sm);
+    font-size: 14px;
+    font-weight: 600;
+    font-family: 'DM Sans', sans-serif;
+    cursor: pointer;
+    transition: background 0.15s, transform 0.1s;
+    display: flex; align-items: center; justify-content: center; gap: 8px;
+  }
+  .btn-primary:hover { background: #234920; }
+  .btn-primary:active { transform: scale(0.98); }
+
+  /* ── CATEGORY CHIPS ── */
+  .category-chips {
+    display: flex; flex-wrap: wrap; gap: 6px;
+    margin-bottom: 14px;
+  }
+  .chip {
+    padding: 4px 12px;
+    border-radius: 20px;
+    font-size: 12px;
+    font-weight: 500;
+    cursor: pointer;
+    border: 1px solid transparent;
+    transition: all 0.15s;
+    background: var(--surface2);
+    color: var(--text2);
+  }
+  .chip.active { background: var(--accent-light); color: var(--accent); border-color: var(--accent2); }
+
+  /* ── INVENTORY TABLE ── */
+  .inv-table { width: 100%; border-collapse: collapse; }
+  .inv-table th {
+    text-align: left;
+    font-size: 11px;
+    font-weight: 600;
+    color: var(--text3);
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    padding: 8px 12px;
+    border-bottom: 1px solid var(--border);
+    background: var(--surface2);
+  }
+  .inv-table td {
+    padding: 12px 12px;
+    border-bottom: 1px solid var(--border);
+    font-size: 14px;
+    vertical-align: middle;
+  }
+  .inv-table tr:last-child td { border-bottom: none; }
+  .inv-table tr:hover td { background: var(--surface2); }
+
+  .status-badge {
+    display: inline-flex; align-items: center; gap: 5px;
+    padding: 3px 9px;
+    border-radius: 20px;
+    font-size: 12px;
+    font-weight: 500;
+  }
+  .status-ok    { background: var(--accent-light); color: var(--accent); }
+  .status-warn  { background: var(--warn-light);   color: var(--warn); }
+  .status-low   { background: var(--danger-light); color: var(--danger); }
+
+  .dot { width: 7px; height: 7px; border-radius: 50%; display: inline-block; }
+  .dot-ok   { background: var(--accent2); }
+  .dot-warn { background: var(--warn); }
+  .dot-low  { background: var(--danger); }
+
+  .action-btn {
+    background: none; border: none; cursor: pointer;
+    color: var(--text3); font-size: 16px; padding: 4px 6px;
+    border-radius: 6px; transition: background 0.12s, color 0.12s;
+  }
+  .action-btn:hover { background: var(--surface2); color: var(--text); }
+  .action-btn.del:hover { color: var(--danger); background: var(--danger-light); }
+
+  /* ── TIME AGO ── */
+  .time-ago { font-size: 12px; color: var(--text3); }
+  .time-critical { color: var(--danger); font-weight: 500; }
+  .time-warn { color: var(--warn); }
+
+  /* ── BAR CHART ── */
+  .bar-chart { display: flex; flex-direction: column; gap: 10px; }
+  .bar-row { display: flex; align-items: center; gap: 10px; }
+  .bar-label { font-size: 13px; width: 120px; flex-shrink: 0; color: var(--text2); }
+  .bar-track { flex: 1; height: 8px; background: var(--surface2); border-radius: 4px; overflow: hidden; }
+  .bar-fill { height: 100%; border-radius: 4px; background: var(--accent2); transition: width 0.4s ease; }
+  .bar-val { font-size: 13px; font-weight: 500; width: 60px; text-align: right; flex-shrink: 0; }
+
+  /* ── HISTORY ── */
+  .history-list { display: flex; flex-direction: column; gap: 0; }
+  .history-item {
+    display: flex; align-items: flex-start;
+    padding: 12px 20px;
+    border-bottom: 1px solid var(--border);
+    gap: 12px;
+    transition: background 0.1s;
+  }
+  .history-item:last-child { border-bottom: none; }
+  .history-item:hover { background: var(--surface2); }
+  .hi-icon {
+    width: 36px; height: 36px; border-radius: 50%; flex-shrink: 0;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 16px;
+    background: var(--accent-light);
+    color: var(--accent);
+  }
+  .hi-body { flex: 1; }
+  .hi-name { font-weight: 500; font-size: 14px; }
+  .hi-meta { font-size: 12px; color: var(--text3); margin-top: 2px; }
+  .hi-amount { font-size: 15px; font-weight: 600; color: var(--accent); flex-shrink: 0; }
+
+  /* ── MODAL ── */
+  .modal-overlay {
+    position: fixed; inset: 0;
+    background: rgba(20,18,14,0.55);
+    display: flex; align-items: center; justify-content: center;
+    z-index: 200;
+    opacity: 0; pointer-events: none; transition: opacity 0.2s;
+  }
+  .modal-overlay.open { opacity: 1; pointer-events: all; }
+  .modal {
+    background: var(--surface);
+    border-radius: var(--radius);
+    width: 420px;
+    max-width: 92vw;
+    box-shadow: 0 20px 60px rgba(0,0,0,0.2);
+    transform: translateY(12px); transition: transform 0.2s;
+  }
+  .modal-overlay.open .modal { transform: translateY(0); }
+  .modal-header {
+    padding: 18px 22px; border-bottom: 1px solid var(--border);
+    display: flex; align-items: center; justify-content: space-between;
+  }
+  .modal-header h3 { font-size: 16px; font-weight: 600; }
+  .modal-close {
+    background: none; border: none; font-size: 22px; cursor: pointer;
+    color: var(--text3); line-height: 1;
+  }
+  .modal-body { padding: 22px; }
+
+  /* ── REFILL BANNER ── */
+  .refill-banner {
+    background: var(--danger-light);
+    border: 1px solid #F0B8A8;
+    border-radius: var(--radius-sm);
+    padding: 11px 14px;
+    margin-bottom: 20px;
+    font-size: 13px;
+    color: var(--danger);
+    display: flex; align-items: center; gap: 10px;
+    display: none;
+  }
+  .refill-banner.show { display: flex; }
+  .refill-banner strong { font-weight: 600; }
+
+  /* ── TABS ── */
+  .tabs { display: flex; gap: 2px; background: var(--surface2); padding: 3px; border-radius: 10px; margin-bottom: 16px; }
+  .tab {
+    flex: 1; text-align: center; padding: 7px 10px;
+    font-size: 13px; font-weight: 500; border-radius: 8px;
+    cursor: pointer; transition: background 0.15s, color 0.15s;
+    border: none; background: none; color: var(--text3); font-family: 'DM Sans', sans-serif;
+  }
+  .tab.active { background: var(--surface); color: var(--accent); box-shadow: 0 1px 3px rgba(0,0,0,0.08); }
+
+  /* ── EMPTY STATE ── */
+  .empty {
+    padding: 40px 20px; text-align: center; color: var(--text3);
+    font-size: 14px;
+  }
+  .empty .emoji { font-size: 32px; margin-bottom: 8px; }
+
+  /* ── MONTH BUDGET BAR ── */
+  .budget-bar-wrap { margin-bottom: 16px; }
+  .budget-meta { display: flex; justify-content: space-between; margin-bottom: 5px; font-size: 13px; }
+  .budget-track { height: 10px; background: var(--surface2); border-radius: 5px; overflow: hidden; }
+  .budget-fill { height: 100%; border-radius: 5px; transition: width 0.4s; }
+
+  /* ── SCROLLABLE TABLE WRAP ── */
+  .table-wrap { overflow-x: auto; }
+
+  /* ── TOAST ── */
+  #toast {
+    position: fixed; bottom: 28px; left: 50%; transform: translateX(-50%) translateY(60px);
+    background: var(--accent); color: #fff; padding: 10px 20px;
+    border-radius: var(--radius-sm); font-size: 14px; font-weight: 500;
+    box-shadow: 0 4px 20px rgba(0,0,0,0.15);
+    transition: transform 0.3s; z-index: 300; white-space: nowrap;
+  }
+  #toast.show { transform: translateX(-50%) translateY(0); }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="logo">
+    <div class="logo-icon">🥗</div>
+    <div>
+      <h1>Diet Expenditure Tracker</h1>
+      <div class="subtitle">Inventory · Spending · Refill Reminders</div>
+    </div>
+  </div>
+  <div class="header-actions">
+    <button class="btn-ghost" onclick="exportData()">⬇ Export</button>
+    <button class="btn-ghost" onclick="openImport()">⬆ Import</button>
+  </div>
+</header>
+
+<main>
+  <!-- Refill Banner -->
+  <div class="refill-banner" id="refillBanner">
+    <span>⚠️</span>
+    <span id="refillMsg"><strong>Heads up!</strong> Some items need restocking.</span>
+  </div>
+
+  <!-- Summary -->
+  <div class="summary-grid" id="summaryGrid">
+    <div class="stat-card green">
+      <div class="label">💰 This Month</div>
+      <div class="value" id="sumMonth">₹0</div>
+      <div class="sub" id="sumMonthSub">0 purchases</div>
+    </div>
+    <div class="stat-card">
+      <div class="label">📦 Total Items</div>
+      <div class="value" id="sumItems">0</div>
+      <div class="sub">in inventory</div>
+    </div>
+    <div class="stat-card warn">
+      <div class="label">⚠️ Need Refill</div>
+      <div class="value" id="sumRefill">0</div>
+      <div class="sub">items overdue</div>
+    </div>
+    <div class="stat-card">
+      <div class="label">📅 Avg / Month</div>
+      <div class="value" id="sumAvg">₹0</div>
+      <div class="sub">last 3 months</div>
+    </div>
+  </div>
+
+  <div class="content-grid">
+    <!-- LEFT: Inventory + History -->
+    <div style="display: flex; flex-direction: column; gap: 20px;">
+
+      <!-- Inventory Card -->
+      <div class="card">
+        <div class="card-header">
+          <h2>📦 Inventory</h2>
+          <div style="display: flex; align-items: center; gap: 8px;">
+            <input type="text" id="searchInput" placeholder="Search…" style="width: 160px; padding: 6px 10px; font-size: 13px;" oninput="renderInventory()" />
+          </div>
+        </div>
+
+        <!-- Category Filter -->
+        <div style="padding: 12px 20px 0; border-bottom: 1px solid var(--border);">
+          <div class="category-chips" id="categoryChips"></div>
+        </div>
+
+        <div class="table-wrap">
+          <table class="inv-table">
+            <thead>
+              <tr>
+                <th>Item</th>
+                <th>Category</th>
+                <th>Meal / Use</th>
+                <th>Qty</th>
+                <th>Last Bought</th>
+                <th>Cost</th>
+                <th>Status</th>
+                <th></th>
+              </tr>
+            </thead>
+            <tbody id="inventoryBody"></tbody>
+          </table>
+          <div class="empty" id="invEmpty" style="display:none">
+            <div class="emoji">🥦</div>
+            No items yet. Add your first diet item →
+          </div>
+        </div>
+      </div>
+
+      <!-- Spending Analysis -->
+      <div class="card">
+        <div class="card-header">
+          <h2>📊 Spending by Category</h2>
+          <select id="analysisMonth" onchange="renderAnalysis()" style="font-size: 13px; padding: 5px 8px; width: auto;">
+          </select>
+        </div>
+        <div class="card-body">
+          <div id="analysisBars" class="bar-chart">
+            <div class="empty"><div class="emoji">📈</div>Add purchases to see analysis</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- RIGHT: Add form + History -->
+    <div style="display: flex; flex-direction: column; gap: 20px;">
+
+      <!-- Add / Log Purchase -->
+      <div class="card">
+        <div class="card-header">
+          <h2>➕ Add / Log Purchase</h2>
+        </div>
+        <div class="card-body">
+          <div class="tabs">
+            <button class="tab active" id="tabAdd" onclick="switchTab('add')">New Item</button>
+            <button class="tab" id="tabPurchase" onclick="switchTab('purchase')">Log Purchase</button>
+          </div>
+
+          <!-- New Item Form -->
+          <div id="formAdd">
+            <div class="form-row">
+              <label class="field-label">Item Name</label>
+              <input type="text" id="addName" placeholder="e.g. Almonds, Whey Protein…" />
+            </div>
+            <div class="form-2col">
+              <div class="form-row">
+                <label class="field-label">Category</label>
+                <select id="addCategory">
+                  <option>Proteins</option>
+                  <option>Vegetables</option>
+                  <option>Fruits</option>
+                  <option>Grains</option>
+                  <option>Dairy</option>
+                  <option>Supplements</option>
+                  <option>Oils & Fats</option>
+                  <option>Other</option>
+                </select>
+              </div>
+              <div class="form-row">
+                <label class="field-label">Unit</label>
+                <select id="addUnit">
+                  <option>kg</option>
+                  <option>g</option>
+                  <option>L</option>
+                  <option>ml</option>
+                  <option>packets</option>
+                  <option>boxes</option>
+                  <option>pieces</option>
+                  <option>bottles</option>
+                  <option>cans</option>
+                </select>
+              </div>
+            </div>
+            <div class="form-2col">
+              <div class="form-row">
+                <label class="field-label">Qty Purchased</label>
+                <input type="number" id="addQty" placeholder="1" min="0.1" step="0.1" />
+              </div>
+              <div class="form-row">
+                <label class="field-label">Cost (₹)</label>
+                <input type="number" id="addCost" placeholder="0" min="0" />
+              </div>
+            </div>
+            <div class="form-2col">
+              <div class="form-row">
+                <label class="field-label">Purchase Date</label>
+                <input type="date" id="addDate" />
+              </div>
+              <div class="form-row">
+                <label class="field-label">Refill every (days)</label>
+                <input type="number" id="addRefillDays" placeholder="30" min="1" />
+              </div>
+            </div>
+            <div class="form-row">
+              <label class="field-label">Meal / Use Note</label>
+              <input type="text" id="addMeal" placeholder="e.g. Breakfast – 50g in oats" />
+            </div>
+            <button class="btn-primary" onclick="addItem()">✚ Add to Inventory</button>
+          </div>
+
+          <!-- Log Purchase Form -->
+          <div id="formPurchase" style="display:none">
+            <div class="form-row">
+              <label class="field-label">Select Item</label>
+              <select id="purchaseItem">
+                <option value="">— choose item —</option>
+              </select>
+            </div>
+            <div class="form-2col">
+              <div class="form-row">
+                <label class="field-label">Qty Purchased</label>
+                <input type="number" id="purchaseQty" placeholder="1" min="0.1" step="0.1" />
+              </div>
+              <div class="form-row">
+                <label class="field-label">Cost (₹)</label>
+                <input type="number" id="purchaseCost" placeholder="0" />
+              </div>
+            </div>
+            <div class="form-row">
+              <label class="field-label">Date</label>
+              <input type="date" id="purchaseDate" />
+            </div>
+            <button class="btn-primary" onclick="logPurchase()">📝 Log Purchase</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Budget Tracker -->
+      <div class="card">
+        <div class="card-header">
+          <h2>💳 Monthly Spend</h2>
+          <button class="action-btn" onclick="editBudget()" title="Set optional limit" style="font-size: 14px; font-size:12px; color: var(--text3); padding: 4px 8px;">+ set limit</button>
+        </div>
+        <div class="card-body">
+          <div id="budgetNoLimit" style="display:none; padding: 4px 0 12px;">
+            <div style="font-size: 13px; color: var(--text3); margin-bottom: 10px;">No limit set — showing actual spend</div>
+          </div>
+          <div class="budget-bar-wrap" id="budgetBarWrap">
+            <div class="budget-meta">
+              <span id="budgetSpent" style="font-weight:500">₹0 spent</span>
+              <span id="budgetLimit" style="color: var(--text3)"></span>
+            </div>
+            <div class="budget-track" id="budgetTrackEl">
+              <div class="budget-fill" id="budgetFill" style="width: 0%; background: var(--accent2);"></div>
+            </div>
+            <div style="font-size: 12px; color: var(--text3); margin-top: 6px;" id="budgetRemain"></div>
+          </div>
+          <div style="margin-top: 10px; font-size: 13px; color: var(--text3);" id="budgetAvgNote"></div>
+        </div>
+      </div>
+
+      <!-- Purchase History -->
+      <div class="card">
+        <div class="card-header">
+          <h2>🕐 Purchase History</h2>
+          <span id="historyCount" style="font-size: 12px; color: var(--text3);">0 records</span>
+        </div>
+        <div class="history-list" id="historyList"></div>
+        <div class="empty" id="historyEmpty">
+          <div class="emoji">🗒️</div>No purchases logged yet
+        </div>
+      </div>
+    </div>
+  </div>
+</main>
+
+<!-- Edit Item Modal -->
+<div class="modal-overlay" id="editModal">
+  <div class="modal">
+    <div class="modal-header">
+      <h3>Edit Item</h3>
+      <button class="modal-close" onclick="closeModal('editModal')">×</button>
+    </div>
+    <div class="modal-body">
+      <input type="hidden" id="editId" />
+      <div class="form-row">
+        <label class="field-label">Item Name</label>
+        <input type="text" id="editName" />
+      </div>
+      <div class="form-2col">
+        <div class="form-row">
+          <label class="field-label">Category</label>
+          <select id="editCategory">
+            <option>Proteins</option><option>Vegetables</option><option>Fruits</option>
+            <option>Grains</option><option>Dairy</option><option>Supplements</option>
+            <option>Oils & Fats</option><option>Other</option>
+          </select>
+        </div>
+        <div class="form-row">
+          <label class="field-label">Unit</label>
+          <select id="editUnit">
+            <option>kg</option><option>g</option><option>L</option><option>ml</option>
+            <option>packets</option><option>boxes</option><option>pieces</option>
+            <option>bottles</option><option>cans</option>
+          </select>
+        </div>
+      </div>
+      <div class="form-row">
+        <label class="field-label">Refill every (days)</label>
+        <input type="number" id="editRefillDays" min="1" />
+      </div>
+      <div class="form-row">
+        <label class="field-label">Meal / Use Note</label>
+        <input type="text" id="editMeal" placeholder="e.g. Post-workout – 5–6 whites" />
+      </div>
+      <button class="btn-primary" onclick="saveEdit()">💾 Save Changes</button>
+    </div>
+  </div>
+</div>
+
+<!-- Budget Modal -->
+<div class="modal-overlay" id="budgetModal">
+  <div class="modal">
+    <div class="modal-header">
+      <h3>Set Optional Monthly Limit</h3>
+      <button class="modal-close" onclick="closeModal('budgetModal')">×</button>
+    </div>
+    <div class="modal-body">
+      <div class="form-row">
+        <label class="field-label">Monthly Limit (₹) — optional</label>
+        <input type="number" id="budgetInput" placeholder="e.g. 4000" min="1" />
+      </div>
+      <button class="btn-primary" onclick="saveBudget()">✅ Set Limit</button>
+    </div>
+  </div>
+</div>
+
+<!-- Import Modal -->
+<div class="modal-overlay" id="importModal">
+  <div class="modal">
+    <div class="modal-header">
+      <h3>Import Data</h3>
+      <button class="modal-close" onclick="closeModal('importModal')">×</button>
+    </div>
+    <div class="modal-body">
+      <div class="form-row">
+        <label class="field-label">Paste JSON or select file</label>
+        <textarea id="importText" rows="6" placeholder='Paste exported JSON here…' style="font-family: monospace; font-size: 12px; resize: vertical;"></textarea>
+      </div>
+      <div class="form-row">
+        <input type="file" id="importFile" accept=".json" onchange="readImportFile()" style="font-size: 13px;" />
+      </div>
+      <button class="btn-primary" onclick="doImport()">📥 Import</button>
+    </div>
+  </div>
+</div>
+
+<!-- Toast -->
+<div id="toast">Saved!</div>
+
+<script>
+// ── STATE ──────────────────────────────────────────────────────────────
+let state = {
+  items: [],
+  purchases: [],
+  budget: 0,
+  filterCategory: 'All'
+};
+
+const STORAGE_KEY = 'diet_tracker_v2';
+
+function save() {
+  localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+}
+function load() {
+  const raw = localStorage.getItem(STORAGE_KEY);
+  if (raw) {
+    try { state = { ...state, ...JSON.parse(raw) }; } catch(e) {}
+  } else {
+    // ── Pre-loaded from 88KG Lean Transformation Plan ──
+    const _today = new Date();
+    const fmt = d => d.toISOString().slice(0,10);
+    const ago = n => { const d = new Date(_today); d.setDate(d.getDate()-n); return fmt(d); };
+    state.items = [
+      // ── SUPPLEMENTS (monthly cycle) ──
+      { id: 'i01', name: 'Whey Protein (1kg tub)',        category: 'Supplements', unit: 'kg',      qty: 1,   refillDays: 30, lastBought: ago(1),  cost: 1800, meal: 'Breakfast – 1 scoop/day in oats' },
+      { id: 'i02', name: 'Fish Oil – Triple Strength',    category: 'Supplements', unit: 'bottles', qty: 1,   refillDays: 60, lastBought: ago(1),  cost: 600,  meal: 'Breakfast supplement' },
+      { id: 'i03', name: 'Vitamin D3',                    category: 'Supplements', unit: 'bottles', qty: 1,   refillDays: 90, lastBought: ago(1),  cost: 350,  meal: 'Breakfast supplement' },
+      { id: 'i04', name: 'GNC Creatine Monohydrate',      category: 'Supplements', unit: 'kg',      qty: 0.3, refillDays: 60, lastBought: ago(1),  cost: 900,  meal: 'Post-workout – 3–5g in water' },
+      { id: 'i05', name: 'Magbliss (Magnesium Glycinate)', category: 'Supplements', unit: 'bottles', qty: 1,  refillDays: 30, lastBought: ago(1),  cost: 700,  meal: 'Bedtime – 2 capsules' },
+      { id: 'i06', name: 'Ashwagandha KSM-66',            category: 'Supplements', unit: 'bottles', qty: 1,   refillDays: 30, lastBought: ago(1),  cost: 600,  meal: 'Bedtime – 1 capsule' },
+      // ── PROTEINS (weekly / biweekly) ──
+      { id: 'i07', name: 'Chicken Breast',                category: 'Proteins',    unit: 'kg',      qty: 1.5, refillDays: 7,  lastBought: ago(3),  cost: 360,  meal: 'Lunch – 150g cooked' },
+      { id: 'i08', name: 'Eggs (boiled whites)',          category: 'Proteins',    unit: 'pieces',  qty: 12,  refillDays: 7,  lastBought: ago(4),  cost: 90,   meal: 'Post-workout – 5–6 whites' },
+      { id: 'i09', name: 'Low-Fat Paneer',                category: 'Proteins',    unit: 'kg',      qty: 0.5, refillDays: 7,  lastBought: ago(2),  cost: 160,  meal: 'Lunch – 150g (veg option)' },
+      { id: 'i10', name: 'Grilled Fish',                  category: 'Proteins',    unit: 'kg',      qty: 0.5, refillDays: 7,  lastBought: ago(5),  cost: 220,  meal: 'Dinner – 150g' },
+      { id: 'i11', name: 'Soya Chunks',                   category: 'Proteins',    unit: 'kg',      qty: 0.5, refillDays: 14, lastBought: ago(6),  cost: 60,   meal: 'Dinner – protein option' },
+      { id: 'i12', name: 'Boiled Chana / Sprouts',        category: 'Proteins',    unit: 'kg',      qty: 0.5, refillDays: 7,  lastBought: ago(2),  cost: 50,   meal: 'Post-workout – 100–120g' },
+      // ── GRAINS ──
+      { id: 'i13', name: 'Raw Oats',                      category: 'Grains',      unit: 'kg',      qty: 1,   refillDays: 21, lastBought: ago(1),  cost: 120,  meal: 'Breakfast – 50g cooked' },
+      { id: 'i14', name: 'Brown Rice',                    category: 'Grains',      unit: 'kg',      qty: 1,   refillDays: 14, lastBought: ago(5),  cost: 110,  meal: 'Lunch – 100g cooked' },
+      { id: 'i15', name: 'Whole Wheat Rotis',             category: 'Grains',      unit: 'packets', qty: 2,   refillDays: 7,  lastBought: ago(3),  cost: 80,   meal: 'Dinner – 2 rotis (no ghee)' },
+      // ── DAIRY ──
+      { id: 'i16', name: 'Low-Fat Milk',                  category: 'Dairy',       unit: 'L',       qty: 2,   refillDays: 5,  lastBought: ago(2),  cost: 100,  meal: 'Breakfast – 200ml in oats' },
+      { id: 'i17', name: 'Low-Fat Curd (Dahi)',           category: 'Dairy',       unit: 'kg',      qty: 0.5, refillDays: 5,  lastBought: ago(3),  cost: 50,   meal: 'Mid-day snack – 150g' },
+      { id: 'i18', name: 'Greek Yogurt',                  category: 'Dairy',       unit: 'kg',      qty: 0.4, refillDays: 7,  lastBought: ago(4),  cost: 160,  meal: 'Mid-day snack – 150g (option)' },
+      // ── VEGETABLES ──
+      { id: 'i19', name: 'Broccoli',                      category: 'Vegetables',  unit: 'kg',      qty: 0.5, refillDays: 5,  lastBought: ago(3),  cost: 60,   meal: 'Lunch – sautéed side' },
+      { id: 'i20', name: 'Green Beans (Bhindi/Beans)',    category: 'Vegetables',  unit: 'kg',      qty: 0.5, refillDays: 5,  lastBought: ago(4),  cost: 50,   meal: 'Lunch – sautéed side' },
+      { id: 'i21', name: 'Dal (Lentils)',                 category: 'Grains',      unit: 'kg',      qty: 0.5, refillDays: 14, lastBought: ago(2),  cost: 80,   meal: 'Lunch – 1 medium bowl' },
+      { id: 'i22', name: 'Cucumber',                      category: 'Vegetables',  unit: 'kg',      qty: 0.5, refillDays: 5,  lastBought: ago(1),  cost: 30,   meal: 'Dinner salad' },
+      { id: 'i23', name: 'Beetroot',                      category: 'Vegetables',  unit: 'kg',      qty: 0.3, refillDays: 7,  lastBought: ago(2),  cost: 30,   meal: 'Dinner salad' },
+      { id: 'i24', name: 'Tomato',                        category: 'Vegetables',  unit: 'kg',      qty: 0.5, refillDays: 5,  lastBought: ago(1),  cost: 30,   meal: 'Salads & sides' },
+      // ── FRUITS ──
+      { id: 'i25', name: 'Banana',                        category: 'Fruits',      unit: 'pieces',  qty: 6,   refillDays: 5,  lastBought: ago(3),  cost: 40,   meal: 'Breakfast – ½ banana topping' },
+      { id: 'i26', name: 'Apple',                         category: 'Fruits',      unit: 'pieces',  qty: 6,   refillDays: 5,  lastBought: ago(3),  cost: 80,   meal: 'Mid-day snack – 1 apple' },
+      { id: 'i27', name: 'Papaya',                        category: 'Fruits',      unit: 'kg',      qty: 0.5, refillDays: 5,  lastBought: ago(4),  cost: 40,   meal: 'Mid-day snack – 100g (option)' },
+      // ── NUTS & OILS ──
+      { id: 'i28', name: 'Almonds',                       category: 'Oils & Fats', unit: 'g',       qty: 200, refillDays: 21, lastBought: ago(5),  cost: 160,  meal: 'Breakfast – 10g topping' },
+    ];
+    state.purchases = state.items.map((item, idx) => ({
+      id: 'p' + (idx+1), itemId: item.id, name: item.name,
+      qty: item.qty, cost: item.cost, date: item.lastBought
+    }));
+    save();
+  }
+}
+
+// ── HELPERS ────────────────────────────────────────────────────────────
+function uid() { return 'x' + Math.random().toString(36).slice(2,9); }
+function today() { return new Date().toISOString().slice(0,10); }
+function fmt(n) { return '₹' + Number(n).toLocaleString('en-IN'); }
+
+function daysSince(dateStr) {
+  const d = new Date(dateStr);
+  const now = new Date();
+  return Math.floor((now - d) / 86400000);
+}
+
+function timeAgo(dateStr) {
+  const d = daysSince(dateStr);
+  if (d === 0) return 'Today';
+  if (d === 1) return 'Yesterday';
+  if (d < 7)  return d + ' days ago';
+  if (d < 30) return Math.floor(d/7) + ' weeks ago';
+  return Math.floor(d/30) + ' months ago';
+}
+
+function getStatus(item) {
+  const d = daysSince(item.lastBought);
+  const pct = d / item.refillDays;
+  if (pct >= 1)   return 'low';
+  if (pct >= 0.7) return 'warn';
+  return 'ok';
+}
+
+function getMonthKey(dateStr) {
+  return dateStr.slice(0,7); // YYYY-MM
+}
+
+function monthLabel(key) {
+  const [y,m] = key.split('-');
+  const d = new Date(+y, +m-1, 1);
+  return d.toLocaleString('en-IN', { month: 'short', year: 'numeric' });
+}
+
+// ── CATEGORIES ─────────────────────────────────────────────────────────
+const CATEGORY_EMOJI = {
+  'Proteins': '🥩', 'Vegetables': '🥦', 'Fruits': '🍎',
+  'Grains': '🌾', 'Dairy': '🥛', 'Supplements': '💊',
+  'Oils & Fats': '🫙', 'Other': '📦'
+};
+
+function getCategories() {
+  const cats = [...new Set(state.items.map(i => i.category))];
+  return cats;
+}
+
+// ── RENDER: CATEGORY CHIPS ─────────────────────────────────────────────
+function renderChips() {
+  const cats = ['All', ...getCategories()];
+  const el = document.getElementById('categoryChips');
+  el.innerHTML = cats.map(c =>
+    `<span class="chip ${state.filterCategory === c ? 'active' : ''}" onclick="setCategory('${c}')">${CATEGORY_EMOJI[c]||''} ${c}</span>`
+  ).join('');
+}
+
+function setCategory(c) {
+  state.filterCategory = c;
+  renderChips();
+  renderInventory();
+}
+
+// ── RENDER: INVENTORY ──────────────────────────────────────────────────
+function renderInventory() {
+  const search = document.getElementById('searchInput').value.toLowerCase();
+  let items = state.items.filter(i => {
+    const catOk = state.filterCategory === 'All' || i.category === state.filterCategory;
+    const searchOk = !search || i.name.toLowerCase().includes(search) || i.category.toLowerCase().includes(search);
+    return catOk && searchOk;
+  });
+
+  const tbody = document.getElementById('inventoryBody');
+  const empty = document.getElementById('invEmpty');
+
+  if (!items.length) {
+    tbody.innerHTML = '';
+    empty.style.display = 'block';
+    return;
+  }
+  empty.style.display = 'none';
+
+  tbody.innerHTML = items.map(item => {
+    const st = getStatus(item);
+    const badgeClass = st === 'ok' ? 'status-ok' : st === 'warn' ? 'status-warn' : 'status-low';
+    const badgeLabel = st === 'ok' ? 'In Stock' : st === 'warn' ? 'Running Low' : 'Refill Now';
+    const dotClass = 'dot-' + st;
+    const ds = daysSince(item.lastBought);
+    const daysLeft = Math.max(0, item.refillDays - ds);
+    const tcls = st === 'low' ? 'time-critical' : st === 'warn' ? 'time-warn' : '';
+
+    return `<tr>
+      <td><strong style="font-weight:500">${item.name}</strong></td>
+      <td style="color: var(--text3); font-size: 13px;">${CATEGORY_EMOJI[item.category]||''} ${item.category}</td>
+      <td style="font-size: 12px; color: var(--text3); max-width: 160px;">${item.meal || '—'}</td>
+      <td>${item.qty} ${item.unit}</td>
+      <td>
+        <span class="time-ago ${tcls}">${timeAgo(item.lastBought)}</span>
+        <div style="font-size:11px; color: var(--text3);">${daysLeft > 0 ? daysLeft+'d left' : 'Overdue'}</div>
+      </td>
+      <td style="font-weight:500">${fmt(item.cost)}</td>
+      <td><span class="status-badge ${badgeClass}"><span class="dot ${dotClass}"></span>${badgeLabel}</span></td>
+      <td style="white-space:nowrap">
+        <button class="action-btn" onclick="openEdit('${item.id}')" title="Edit">✏️</button>
+        <button class="action-btn del" onclick="deleteItem('${item.id}')" title="Delete">🗑</button>
+      </td>
+    </tr>`;
+  }).join('');
+}
+
+// ── RENDER: SUMMARY ────────────────────────────────────────────────────
+function renderSummary() {
+  const now = new Date();
+  const thisMonth = `${now.getFullYear()}-${String(now.getMonth()+1).padStart(2,'0')}`;
+
+  const monthPurchases = state.purchases.filter(p => getMonthKey(p.date) === thisMonth);
+  const monthTotal = monthPurchases.reduce((s,p) => s+Number(p.cost), 0);
+
+  const refillItems = state.items.filter(i => getStatus(i) === 'low').length;
+
+  // avg last 3 months
+  const months = [];
+  for (let i=0; i<3; i++) {
+    const d = new Date(now); d.setMonth(d.getMonth()-i);
+    months.push(`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}`);
+  }
+  const monthTotals = months.map(m => state.purchases.filter(p => getMonthKey(p.date) === m).reduce((s,p)=>s+Number(p.cost),0));
+  const avg = monthTotals.reduce((a,b)=>a+b,0) / 3;
+
+  document.getElementById('sumMonth').textContent = fmt(monthTotal);
+  document.getElementById('sumMonthSub').textContent = monthPurchases.length + ' purchases';
+  document.getElementById('sumItems').textContent = state.items.length;
+  document.getElementById('sumRefill').textContent = refillItems;
+  document.getElementById('sumAvg').textContent = fmt(Math.round(avg));
+
+  // refill banner
+  const banner = document.getElementById('refillBanner');
+  const names = state.items.filter(i => getStatus(i) === 'low').map(i=>i.name);
+  if (names.length) {
+    document.getElementById('refillMsg').innerHTML = `<strong>Refill needed:</strong> ${names.join(', ')}`;
+    banner.classList.add('show');
+  } else {
+    banner.classList.remove('show');
+  }
+}
+
+// ── RENDER: BUDGET ─────────────────────────────────────────────────────
+function renderBudget() {
+  const now = new Date();
+  const thisMonth = `${now.getFullYear()}-${String(now.getMonth()+1).padStart(2,'0')}`;
+  const spent = state.purchases.filter(p => getMonthKey(p.date) === thisMonth).reduce((s,p)=>s+Number(p.cost),0);
+
+  document.getElementById('budgetSpent').textContent = fmt(spent) + ' spent this month';
+
+  if (state.budget > 0) {
+    const pct = Math.min(100, (spent / state.budget) * 100);
+    const rem = state.budget - spent;
+    document.getElementById('budgetNoLimit').style.display = 'none';
+    document.getElementById('budgetBarWrap').style.display = 'block';
+    document.getElementById('budgetLimit').textContent = 'of ' + fmt(state.budget) + ' limit';
+    document.getElementById('budgetTrackEl').style.display = 'block';
+    document.getElementById('budgetFill').style.width = pct + '%';
+    document.getElementById('budgetFill').style.background = pct > 90 ? 'var(--danger)' : pct > 70 ? 'var(--warn)' : 'var(--accent2)';
+    document.getElementById('budgetRemain').textContent = rem >= 0 ? fmt(rem) + ' remaining' : 'Over budget by ' + fmt(Math.abs(rem));
+    document.getElementById('budgetRemain').style.color = rem < 0 ? 'var(--danger)' : 'var(--text3)';
+  } else {
+    document.getElementById('budgetNoLimit').style.display = 'block';
+    document.getElementById('budgetLimit').textContent = '';
+    document.getElementById('budgetTrackEl').style.display = 'none';
+    document.getElementById('budgetRemain').textContent = '';
+  }
+
+  const months = [];
+  for (let i = 0; i < 3; i++) {
+    const d = new Date(now); d.setMonth(d.getMonth() - i);
+    months.push(`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}`);
+  }
+  const totals = months.map(m => state.purchases.filter(p => getMonthKey(p.date) === m).reduce((s,p)=>s+Number(p.cost),0));
+  const avg = Math.round(totals.reduce((a,b)=>a+b,0) / 3);
+  const noteEl = document.getElementById('budgetAvgNote');
+  if (avg > 0) {
+    noteEl.textContent = '3-month avg: ' + fmt(avg) + '/mo';
+  } else {
+    noteEl.textContent = '';
+  }
+}
+
+// ── RENDER: ANALYSIS ──────────────────────────────────────────────────
+function populateMonthSelect() {
+  const months = [...new Set(state.purchases.map(p => getMonthKey(p.date)))].sort().reverse();
+  const now = new Date();
+  const current = `${now.getFullYear()}-${String(now.getMonth()+1).padStart(2,'0')}`;
+  if (!months.includes(current)) months.unshift(current);
+  const sel = document.getElementById('analysisMonth');
+  sel.innerHTML = months.map(m => `<option value="${m}" ${m===current?'selected':''}>${monthLabel(m)}</option>`).join('');
+}
+
+function renderAnalysis() {
+  const month = document.getElementById('analysisMonth').value;
+  const purchases = state.purchases.filter(p => getMonthKey(p.date) === month);
+
+  const byCategory = {};
+  for (const p of purchases) {
+    const item = state.items.find(i => i.id === p.itemId);
+    const cat = item ? item.category : 'Other';
+    byCategory[cat] = (byCategory[cat] || 0) + Number(p.cost);
+  }
+
+  const el = document.getElementById('analysisBars');
+  const entries = Object.entries(byCategory).sort((a,b)=>b[1]-a[1]);
+  const max = entries[0]?.[1] || 1;
+
+  if (!entries.length) {
+    el.innerHTML = '<div class="empty"><div class="emoji">📈</div>No data for this month</div>';
+    return;
+  }
+
+  el.innerHTML = entries.map(([cat, total]) => {
+    const pct = Math.round((total / max) * 100);
+    return `<div class="bar-row">
+      <div class="bar-label">${CATEGORY_EMOJI[cat]||''} ${cat}</div>
+      <div class="bar-track"><div class="bar-fill" style="width: ${pct}%"></div></div>
+      <div class="bar-val">${fmt(total)}</div>
+    </div>`;
+  }).join('');
+}
+
+// ── RENDER: HISTORY ────────────────────────────────────────────────────
+function renderHistory() {
+  const purchases = [...state.purchases].sort((a,b) => b.date.localeCompare(a.date)).slice(0, 20);
+  const el = document.getElementById('historyList');
+  const empty = document.getElementById('historyEmpty');
+  document.getElementById('historyCount').textContent = state.purchases.length + ' records';
+
+  if (!purchases.length) {
+    el.innerHTML = ''; empty.style.display = 'block'; return;
+  }
+  empty.style.display = 'none';
+
+  el.innerHTML = purchases.map(p => {
+    const item = state.items.find(i => i.id === p.itemId);
+    const cat = item?.category || 'Other';
+    return `<div class="history-item">
+      <div class="hi-icon">${CATEGORY_EMOJI[cat]||'📦'}</div>
+      <div class="hi-body">
+        <div class="hi-name">${p.name}</div>
+        <div class="hi-meta">${p.qty} ${item?.unit||''} · ${timeAgo(p.date)} · ${new Date(p.date).toLocaleDateString('en-IN')}</div>
+      </div>
+      <div class="hi-amount">${fmt(p.cost)}</div>
+    </div>`;
+  }).join('');
+}
+
+// ── RENDER: PURCHASE ITEM SELECT ───────────────────────────────────────
+function renderPurchaseSelect() {
+  const sel = document.getElementById('purchaseItem');
+  sel.innerHTML = '<option value="">— choose item —</option>' +
+    state.items.map(i => `<option value="${i.id}">${i.name} (${i.category})</option>`).join('');
+}
+
+// ── FULL RENDER ────────────────────────────────────────────────────────
+function renderAll() {
+  renderChips();
+  renderInventory();
+  renderSummary();
+  renderBudget();
+  populateMonthSelect();
+  renderAnalysis();
+  renderHistory();
+  renderPurchaseSelect();
+}
+
+// ── ACTIONS ────────────────────────────────────────────────────────────
+function addItem() {
+  const name = document.getElementById('addName').value.trim();
+  if (!name) { showToast('Enter item name', true); return; }
+  const item = {
+    id: uid(),
+    name,
+    category: document.getElementById('addCategory').value,
+    unit: document.getElementById('addUnit').value,
+    qty: parseFloat(document.getElementById('addQty').value) || 1,
+    cost: parseFloat(document.getElementById('addCost').value) || 0,
+    refillDays: parseInt(document.getElementById('addRefillDays').value) || 30,
+    lastBought: document.getElementById('addDate').value || today(),
+    meal: document.getElementById('addMeal').value || ''
+  };
+  state.items.push(item);
+  // also add purchase record
+  state.purchases.push({ id: uid(), itemId: item.id, name: item.name, qty: item.qty, cost: item.cost, date: item.lastBought });
+  save();
+  renderAll();
+  // clear
+  ['addName','addQty','addCost','addRefillDays'].forEach(id => document.getElementById(id).value = '');
+  document.getElementById('addDate').value = '';
+  showToast('✅ ' + name + ' added!');
+}
+
+function logPurchase() {
+  const itemId = document.getElementById('purchaseItem').value;
+  if (!itemId) { showToast('Select an item', true); return; }
+  const qty = parseFloat(document.getElementById('purchaseQty').value) || 1;
+  const cost = parseFloat(document.getElementById('purchaseCost').value) || 0;
+  const date = document.getElementById('purchaseDate').value || today();
+
+  const item = state.items.find(i => i.id === itemId);
+  item.lastBought = date;
+  item.qty = qty;
+  item.cost = cost;
+  state.purchases.push({ id: uid(), itemId, name: item.name, qty, cost, date });
+  save();
+  renderAll();
+  document.getElementById('purchaseQty').value = '';
+  document.getElementById('purchaseCost').value = '';
+  document.getElementById('purchaseDate').value = '';
+  document.getElementById('purchaseItem').value = '';
+  showToast('📝 Purchase logged for ' + item.name);
+}
+
+function deleteItem(id) {
+  if (!confirm('Delete this item and its purchase history?')) return;
+  state.items = state.items.filter(i => i.id !== id);
+  state.purchases = state.purchases.filter(p => p.itemId !== id);
+  save(); renderAll();
+  showToast('🗑 Item deleted');
+}
+
+function openEdit(id) {
+  const item = state.items.find(i => i.id === id);
+  document.getElementById('editId').value = id;
+  document.getElementById('editName').value = item.name;
+  document.getElementById('editCategory').value = item.category;
+  document.getElementById('editUnit').value = item.unit;
+  document.getElementById('editRefillDays').value = item.refillDays;
+  document.getElementById('editMeal').value = item.meal || '';
+  document.getElementById('editModal').classList.add('open');
+}
+
+function saveEdit() {
+  const id = document.getElementById('editId').value;
+  const item = state.items.find(i => i.id === id);
+  item.name = document.getElementById('editName').value;
+  item.category = document.getElementById('editCategory').value;
+  item.unit = document.getElementById('editUnit').value;
+  item.refillDays = parseInt(document.getElementById('editRefillDays').value) || 30;
+  item.meal = document.getElementById('editMeal').value || '';
+  save(); renderAll();
+  closeModal('editModal');
+  showToast('💾 Changes saved');
+}
+
+function editBudget() {
+  document.getElementById('budgetInput').value = state.budget;
+  document.getElementById('budgetModal').classList.add('open');
+}
+function saveBudget() {
+  state.budget = parseFloat(document.getElementById('budgetInput').value) || 0;
+  save(); renderBudget();
+  closeModal('budgetModal');
+  showToast('✅ Limit saved');
+}
+
+function closeModal(id) { document.getElementById(id).classList.remove('open'); }
+
+function switchTab(tab) {
+  document.getElementById('formAdd').style.display = tab === 'add' ? 'block' : 'none';
+  document.getElementById('formPurchase').style.display = tab === 'purchase' ? 'block' : 'none';
+  document.getElementById('tabAdd').className = 'tab' + (tab==='add'?' active':'');
+  document.getElementById('tabPurchase').className = 'tab' + (tab==='purchase'?' active':'');
+}
+
+function exportData() {
+  const json = JSON.stringify(state, null, 2);
+  const blob = new Blob([json], {type:'application/json'});
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = 'diet-tracker-' + today() + '.json';
+  a.click();
+  showToast('⬇ Data exported');
+}
+
+function openImport() {
+  document.getElementById('importText').value = '';
+  document.getElementById('importFile').value = '';
+  document.getElementById('importModal').classList.add('open');
+}
+function readImportFile() {
+  const file = document.getElementById('importFile').files[0];
+  if (!file) return;
+  const r = new FileReader();
+  r.onload = e => { document.getElementById('importText').value = e.target.result; };
+  r.readAsText(file);
+}
+function doImport() {
+  try {
+    const data = JSON.parse(document.getElementById('importText').value);
+    if (data.items) state.items = data.items;
+    if (data.purchases) state.purchases = data.purchases;
+    if (data.budget) state.budget = data.budget;
+    save(); renderAll();
+    closeModal('importModal');
+    showToast('📥 Data imported!');
+  } catch(e) { showToast('❌ Invalid JSON', true); }
+}
+
+function showToast(msg, isError) {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.style.background = isError ? 'var(--danger)' : 'var(--accent)';
+  t.classList.add('show');
+  setTimeout(() => t.classList.remove('show'), 2500);
+}
+
+// Close modals on overlay click
+document.querySelectorAll('.modal-overlay').forEach(el => {
+  el.addEventListener('click', e => { if (e.target === el) el.classList.remove('open'); });
+});
+
+// Set default dates
+document.getElementById('addDate').value = today();
+document.getElementById('purchaseDate').value = today();
+
+// ── INIT ───────────────────────────────────────────────────────────────
+load();
+renderAll();
+</script>
+</body>
+</html>
